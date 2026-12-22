@@ -203,7 +203,9 @@ const init: tsModule.server.PluginModuleFactory = ({ typescript: ts }) => {
         if (isRelativeCSS(moduleName)) {
           return {
             extension: ts.Extension.Dts,
-            isExternalLibraryImport: false,
+            // Not really external: this tells TypeScript not to emit the file, so
+            // composite projects do not require it to be listed (TS6307).
+            isExternalLibraryImport: true,
             resolvedFileName: path.resolve(
               path.dirname(containingFile),
               moduleName,
@@ -251,7 +253,7 @@ const init: tsModule.server.PluginModuleFactory = ({ typescript: ts }) => {
           if (cssModulePath) {
             return {
               extension: ts.Extension.Dts,
-              isExternalLibraryImport: false,
+              isExternalLibraryImport: true,
               resolvedFileName: path.resolve(cssModulePath),
             };
           }

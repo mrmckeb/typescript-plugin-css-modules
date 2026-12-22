@@ -18,7 +18,12 @@ describe('configured projects', () => {
       fs.writeFileSync(
         configFile,
         JSON.stringify({
-          compilerOptions: { strict, plugins: [{ name: pluginName }] },
+          // composite also checks that CSS files need not be listed (TS6307).
+          compilerOptions: {
+            composite: true,
+            strict,
+            plugins: [{ name: pluginName }],
+          },
           files: ['index.ts'],
         }),
       );
@@ -142,6 +147,7 @@ describe('language service hosts', () => {
       fs.writeFileSync(cssFile, '.foo {}');
       const options: ts.CompilerOptions = {
         baseUrl: directory,
+        composite: true,
         paths: { '@styles/*': ['./*'] },
         noLib: true,
       };

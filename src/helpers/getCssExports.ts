@@ -173,7 +173,11 @@ export const getCssExports = ({
             },
           };
 
-          const importers = [aliasImporter, sassTildeImporter];
+          const importers = [
+            aliasImporter,
+            sassTildeImporter,
+            new sass.NodePackageImporter(directory),
+          ];
 
           const result = sass.compileString(rawCss, {
             importers,

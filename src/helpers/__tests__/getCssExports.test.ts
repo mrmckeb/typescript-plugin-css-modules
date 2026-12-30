@@ -1,5 +1,5 @@
 import { join } from 'path';
-import { mkdtempSync, writeFileSync, rmSync } from 'fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import type tsModule from 'typescript/lib/tsserverlibrary';
 import { FileType, getCssExports, getFileType } from '../getCssExports';
@@ -172,6 +172,51 @@ describe('helpers / getCssExports', () => {
         fileName,
       });
       expect(result.classes).toEqual({ x: 'x' });
+    });
+
+    it('should resolve pkg: imports using package.json sass exports', () => {
+      const directory = mkdtempSync(join(tmpdir(), 'css-modules-pkg-'));
+      const packageDirectory = join(
+        directory,
+        'node_modules',
+        '@test',
+        'theme',
+      );
+      try {
+        mkdirSync(join(packageDirectory, 'styles'), { recursive: true });
+        writeFileSync(
+          join(packageDirectory, 'package.json'),
+          JSON.stringify({
+            name: '@test/theme',
+            exports: {
+              '.': { sass: './styles/_index.scss' },
+              './colors': { sass: './styles/_palette.scss' },
+            },
+          }),
+        );
+        writeFileSync(
+          join(packageDirectory, 'styles', '_index.scss'),
+          '$size: 2px;',
+        );
+        writeFileSync(
+          join(packageDirectory, 'styles', '_palette.scss'),
+          '$accent: red;',
+        );
+
+        const result = run({
+          css: `@use 'pkg:@test/theme';
+            @use 'pkg:@test/theme/colors';
+            .local { width: theme.$size; color: colors.$accent; }`,
+          fileName: join(directory, 'inline.module.scss'),
+        });
+
+        expect(result.classes).toEqual({ local: 'local' });
+        expect(result.css).toContain('width: 2px;');
+        expect(result.css).toContain('color: red;');
+        expect(logger.error).not.toHaveBeenCalled();
+      } finally {
+        rmSync(directory, { recursive: true, force: true });
+      }
     });
 
     it('should return empty classes and log on a syntax error', () => {

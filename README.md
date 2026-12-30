@@ -254,6 +254,8 @@ This is experimental, and may not always work as expected. It currently supports
 
 > For convenience, `loadPaths` for Sass are extended, not replaced. The defaults are the path of the current file, and `'node_modules'`.
 
+Sass `pkg:` imports are supported by the built-in [Node.js package importer](https://sass-lang.com/documentation/js-api/classes/NodePackageImporter/), including packages that declare Sass entry points in `package.json`.
+
 #### `caching`
 
 Enables or disables caching.
